@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventory Count</title>
+<style>
+:root{--bg:#f3f5f2;--sf:#fff;--tx:#1d2a24;--mu:#66736c;--ln:#dde3de;--ac:#1f6b4f;--ac2:#fff;--lo:#b3411f;--lob:#fbe9e2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--sf:#1e2622;--tx:#e8eee9;--mu:#92a198;--ln:#2e3833;--ac:#5cc79a;--ac2:#0d1a13;--lo:#ff9a78;--lob:#3a2119;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;padding-bottom:40px}
+header{padding:18px 16px 8px}h1{font-size:22px;margin:0;font-weight:700}
+.sub{color:var(--mu);font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{flex:none;border:1px solid var(--ln);background:var(--sf);color:var(--tx);padding:8px 14px;border-radius:20px;font:inherit;font-size:14px}
+nav button.on{background:var(--ac);color:var(--ac2);border-color:var(--ac)}
+main{padding:0 16px;max-width:640px;margin:0 auto}
+.row{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;align-items:center;gap:10px}
+.row.low{border-color:var(--lo);background:linear-gradient(var(--lob),var(--lob)),var(--sf)}
+.nm{flex:1;min-width:0}.nm b{font-weight:600;display:block}.nm small{color:var(--mu)}
+.st{display:flex;align-items:center;gap:4px}
+.st button{width:38px;height:38px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:20px}
+.st input{width:56px;height:38px;text-align:center;font:inherit;font-size:17px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--tx)}
+.ed input{width:52px;height:34px;text-align:center;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit}
+.ed{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mu)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:17px;background:var(--ac);color:var(--ac2);margin:14px 0}
+.btn.ghost{background:var(--sf);color:var(--tx);border:1px solid var(--ln);font-weight:500;font-size:14px;padding:10px;margin:8px 0}
+h2{font-size:15px;margin:18px 0 4px;color:var(--mu);font-weight:600}
+.li{display:flex;gap:12px;align-items:center}.li input{width:22px;height:22px;accent-color:var(--ac)}
+.li.done .nm b{text-decoration:line-through;color:var(--mu)}
+.q{font-weight:700;font-size:18px}.empty{color:var(--mu);padding:30px 0;text-align:center}
+.add{display:flex;gap:6px}.add input{flex:1;height:40px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--sf);color:var(--tx);font:inherit}
+.add button{border:0;background:var(--ac);color:var(--ac2);border-radius:10px;padding:0 14px;font:inherit}
+.x{border:0;background:none;color:var(--lo);font-size:18px}
+</style></head><body>
+<header><h1>Inventory count</h1><div class="sub" id="sub"></div></header>
+<nav id="nav"></nav><main id="app"></main>
+<script>
+const CATS=["Consumables","Janitorial Goods","Coffee & Drink","Food"];
+const S=(c,n,stock,min,par,step=1)=>({cat:c,name:n,stock,min,par,step});
+const SEED=[
+S(0,"Cold Cups - 12 oz",7,5,20),S(0,"Cold Cups - 16 oz",15,5,20),S(0,"Cold Cups - 20 oz",8,4,20),
+S(0,"Hot Cups - 8 oz",37,4,20),S(0,"Hot Cups - 12 oz",17,5,20),S(0,"Hot Cups - 16 oz",13,5,20),S(0,"Hot Cups - 20 oz",4,4,20),
+S(0,"Cold Lids",24,4,20),S(0,"Hot Lids - 8 oz",6,4,20),S(0,"Hot Lids - 12-20 oz",23,5,20),
+S(0,"Hot Sleeves",3,1,3),S(0,"Straws",2,1,3),S(0,"Drink Stoppers",0,2,2),S(0,"Napkins",20,5,20),
+S(1,"Garbage bags - 13 gal (box)",2,.5,2,.5),S(1,"Garbage bags - 33 gal (box)",1,.5,2,.5),S(1,"Toilet Paper",36,15,96),
+S(1,"Paper Hand Towel Rolls",9,4,6),S(1,"Paper towels",19,4,12),S(1,"Multifold paper",14,5,10),S(1,"Foaming Bathroom soap",0,2,4),
+S(2,"Whole Milk",11,28,28),S(2,"Non-Fat Milk",1,1,2),S(2,"Oatly",59,36,36),S(2,"Almond",32,24,24),
+S(2,"Half/Half",1,2,6),S(2,"Heavy Cream",0,2,5),S(2,"Egg Nog",4,2,6),S(2,"Lemonade",3,2,4),S(2,"Maple Syrup",2,1,2),
+S(3,"Ciabatta",4,6,6),S(3,"English Muffins",0,2,2),S(3,"Bacon",4,1,4),S(3,"Sausage Patties",1,1,3),S(3,"Pesto",2,2,4),
+S(3,"Cheddar Cheese",0,1,2),S(3,"Eggs (case)",2,1,1),S(3,"Sugar Cane",0,1,4),S(3,"Brown Sugar",2,1,4),S(3,"Ziplock Bags (box)",1.5,1,6,.5)
+].map((x,i)=>({...x,id:i}));
+let st={items:SEED,done:{},tab:0,edit:false,stamp:null,nid:100};
+try{const r=localStorage.getItem("inv1");if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("inv1",JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const need=i=>i.stock<=i.min?Math.max(i.par-i.stock,0):0;
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(){
+ $("nav").innerHTML=CATS.map((c,i)=>`<button class="${st.tab===i?"on":""}" data-t="${i}">${c}</button>`).join("")+`<button class="${st.tab===4?"on":""}" data-t="4">Shopping list</button>`;
+ $("sub").textContent=st.stamp?"Last calculated "+st.stamp:"Update counts, then tap Calculate";
+ $("app").innerHTML=st.tab===4?list():counts();
+}
+function counts(){
+ const its=st.items.filter(i=>i.cat===st.tab);
+ let h=its.map(i=>`<div class="row ${need(i)?"low":""}"><div class="nm"><b>${esc(i.name)}</b>
+ ${st.edit?`<div class="ed">Min <input type="number" step="any" value="${i.min}" data-f="min" data-id="${i.id}"> Par <input type="number" step="any" value="${i.par}" data-f="par" data-id="${i.id}"></div>`:`<small>Min ${i.min} · Par ${i.par}</small>`}</div>
+ ${st.edit?`<button class="x" data-del="${i.id}" aria-label="Delete">✕</button>`:`<div class="st"><button data-d="-1" data-id="${i.id}" aria-label="Minus">−</button><input type="number" inputmode="decimal" step="any" value="${i.stock}" data-f="stock" data-id="${i.id}"><button data-d="1" data-id="${i.id}" aria-label="Plus">+</button></div>`}</div>`).join("");
+ if(st.edit)h+=`<div class="add"><input id="nn" placeholder="New item name"><button data-add="1">Add item</button></div>`;
+ h+=`<button class="btn" data-calc="1">Calculate shopping list</button><button class="btn ghost" data-edit="1">${st.edit?"Done editing":"Edit items, min and par"}</button>`;
+ return h;
+}
+function list(){
+ const rows=st.items.filter(i=>need(i)>0);
+ if(!rows.length)return `<div class="empty">Nothing to order. Everything is above its minimum.</div>`+back();
+ let h=`<div class="sub" style="margin:6px 0">${rows.length} items to order</div>`;
+ CATS.forEach((c,ci)=>{const r=rows.filter(i=>i.cat===ci);if(!r.length)return;
+  h+=`<h2>${c}</h2>`+r.map(i=>`<label class="row li ${st.done[i.id]?"done":""}"><input type="checkbox" data-p="${i.id}" ${st.done[i.id]?"checked":""}><div class="nm"><b>${esc(i.name)}</b><small>Have ${i.stock} · Par ${i.par}</small></div><div class="q">${+need(i).toFixed(2)}</div></label>`).join("")});
+ return h+`<button class="btn" data-copy="1">Copy list</button><button class="btn ghost" data-reset="1">Clear purchased checks</button>`+back();
+}
+const back=()=>`<button class="btn ghost" data-t="0">Back to counts</button>`;
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.t!==undefined){st.tab=+d.t;scrollTo(0,0)}
+ else if(d.d){const i=st.items.find(x=>x.id==d.id);i.stock=Math.max(0,+(i.stock+d.d*i.step).toFixed(2))}
+ else if(d.calc){st.stamp=new Date().toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});st.done={};st.tab=4;scrollTo(0,0)}
+ else if(d.edit)st.edit=!st.edit;
+ else if(d.del){if(b.dataset.arm){st.items=st.items.filter(x=>x.id!=d.del)}else{b.dataset.arm=1;b.textContent="Delete?";return}}
+ else if(d.add){const v=$("nn").value.trim();if(v)st.items.push({id:st.nid++,cat:st.tab,name:v,stock:0,min:1,par:2,step:1})}
+ else if(d.reset)st.done={};
+ else if(d.copy){const t=st.items.filter(i=>need(i)>0).map(i=>`${i.name}: ${+need(i).toFixed(2)}`).join("\n");
+  try{navigator.clipboard.writeText(t);b.textContent="Copied"}catch(x){b.textContent="Copy not available here"}save();return}
+ else return;
+ save();render();
+});
+document.addEventListener("change",e=>{
+ const t=e.target;
+ if(t.dataset.p){st.done[t.dataset.p]=t.checked}
+ else if(t.dataset.f){const i=st.items.find(x=>x.id==t.dataset.id);i[t.dataset.f]=Math.max(0,parseFloat(t.value)||0)}
+ else return;
+ save();render();
+});
+render();
+</script></body></html>
