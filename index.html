@@ -1,41 +1,73 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Inventory Count</title>
+<meta name="claude:search" content="Mobile inventory counting app for a coffee shop. Count stock by category with plus and minus buttons, then calculate a shopping list of items below minimum. Green and cream design with dark mode. Similar to a stock take or reorder checklist.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inventory">
 <style>
-:root{--bg:#f3f5f2;--sf:#fff;--tx:#1d2a24;--mu:#66736c;--ln:#dde3de;--ac:#1f6b4f;--ac2:#fff;--lo:#b3411f;--lob:#fbe9e2;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a17;--sf:#1e2622;--tx:#e8eee9;--mu:#92a198;--ln:#2e3833;--ac:#5cc79a;--ac2:#0d1a13;--lo:#ff9a78;--lob:#3a2119;color-scheme:dark}}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;padding-bottom:40px}
-header{padding:18px 16px 8px}h1{font-size:22px;margin:0;font-weight:700}
-.sub{color:var(--mu);font-size:13px}
-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
-nav button{flex:none;border:1px solid var(--ln);background:var(--sf);color:var(--tx);padding:8px 14px;border-radius:20px;font:inherit;font-size:14px}
+:root{--bg:#f6f3ec;--sf:#fffdf8;--tx:#1c2b24;--mu:#74807a;--ln:#e6e1d4;--ac:#1f6b4f;--ac2:#fff;--lo:#c2491d;--lob:#fdeee6;--ok:#e3f1e9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111815;--sf:#1b2420;--tx:#eaf0ec;--mu:#94a39a;--ln:#2a352f;--ac:#5cc79a;--ac2:#0b1812;--lo:#ff9a78;--lob:#33201a;--ok:#1d3329;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111815;--sf:#1b2420;--tx:#eaf0ec;--mu:#94a39a;--ln:#2a352f;--ac:#5cc79a;--ac2:#0b1812;--lo:#ff9a78;--lob:#33201a;--ok:#1d3329;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 "Avenir Next","Trebuchet MS","Segoe UI",system-ui,sans-serif;padding-bottom:110px}
+button,input,label{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text;font-size:16px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:20px 18px 10px;max-width:640px;margin:0 auto}
+h1{font:700 26px/1.1 Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.3px}
+.sub{color:var(--mu);font-size:13px;margin-top:4px}
+.gear{border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+.gear.on{background:var(--ac);color:var(--ac2);border-color:var(--ac)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:6px 0 8px}
+nav div{display:flex;gap:8px;overflow-x:auto;padding:2px 18px;max-width:640px;margin:0 auto;scrollbar-width:none}
+nav div::-webkit-scrollbar{display:none}
+nav button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);padding:9px 15px;border-radius:999px;font:inherit;font-size:14px;font-weight:600}
 nav button.on{background:var(--ac);color:var(--ac2);border-color:var(--ac)}
-main{padding:0 16px;max-width:640px;margin:0 auto}
-.row{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;align-items:center;gap:10px}
-.row.low{border-color:var(--lo);background:linear-gradient(var(--lob),var(--lob)),var(--sf)}
-.nm{flex:1;min-width:0}.nm b{font-weight:600;display:block}.nm small{color:var(--mu)}
-.st{display:flex;align-items:center;gap:4px}
-.st button{width:38px;height:38px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);font-size:20px}
-.st input{width:56px;height:38px;text-align:center;font:inherit;font-size:17px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--tx)}
-.ed input{width:52px;height:34px;text-align:center;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit}
-.ed{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mu)}
-.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;font-size:17px;background:var(--ac);color:var(--ac2);margin:14px 0}
-.btn.ghost{background:var(--sf);color:var(--tx);border:1px solid var(--ln);font-weight:500;font-size:14px;padding:10px;margin:8px 0}
-h2{font-size:15px;margin:18px 0 4px;color:var(--mu);font-weight:600}
-.li{display:flex;gap:12px;align-items:center}.li input{width:22px;height:22px;accent-color:var(--ac)}
-.li.done .nm b{text-decoration:line-through;color:var(--mu)}
-.q{font-weight:700;font-size:18px}.empty{color:var(--mu);padding:30px 0;text-align:center}
-.add{display:flex;gap:6px}.add input{flex:1;height:40px;border:1px solid var(--ln);border-radius:10px;padding:0 10px;background:var(--sf);color:var(--tx);font:inherit}
-.add button{border:0;background:var(--ac);color:var(--ac2);border-radius:10px;padding:0 14px;font:inherit}
-.x{border:0;background:none;color:var(--lo);font-size:18px}
+.bd{background:var(--lo);color:#fff;border-radius:999px;font-size:11px;min-width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+main{padding:0 18px;max-width:640px;margin:0 auto}
+.row{position:relative;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px 12px 12px 16px;margin:10px 0;display:flex;align-items:center;gap:10px;box-shadow:0 1px 2px rgba(0,0,0,.04);overflow:hidden}
+.row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac);opacity:.55}
+.row.low::before{background:var(--lo);opacity:1}
+.nm{flex:1;min-width:0}.nm b{font-weight:600;display:block;font-size:16px}
+.nm small{color:var(--mu);font-size:12.5px}
+.tag{display:inline-block;margin-top:4px;background:var(--lob);color:var(--lo);font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+.st{display:flex;align-items:center;gap:6px}
+.st button{width:44px;height:44px;border-radius:50%;border:0;background:var(--ok);color:var(--ac);font-size:24px;font-weight:600;line-height:1}
+.st button:active{transform:scale(.92)}
+.st input{width:58px;height:44px;text-align:center;font-weight:700;font-size:18px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx)}
+.ed{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mu);margin-top:4px}
+.ed input{width:58px;height:38px;text-align:center;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);font-family:inherit}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 35%)}
+.btn{display:block;width:100%;max-width:604px;margin:0 auto;border:0;border-radius:16px;padding:16px;font:inherit;font-weight:700;font-size:17px;background:var(--ac);color:var(--ac2);box-shadow:0 6px 18px rgba(31,107,79,.3)}
+.btn.ghost{background:var(--sf);color:var(--tx);border:1px solid var(--ln);box-shadow:none;font-weight:600;font-size:15px;padding:13px;margin:12px 0}
+h2{font:700 13px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;margin:22px 0 2px;color:var(--mu)}
+.li{gap:14px}.li input{width:26px;height:26px;accent-color:var(--ac);flex:none}
+.li.done{opacity:.55}.li.done .nm b{text-decoration:line-through}
+.q{min-width:46px;height:46px;border-radius:14px;background:var(--ac);color:var(--ac2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.empty{color:var(--mu);padding:50px 0;text-align:center;font-size:17px}
+.add{display:flex;gap:8px;margin-top:10px}.add input{flex:1;height:46px;border:1px solid var(--ln);border-radius:12px;padding:0 12px;background:var(--sf);color:var(--tx);font-family:inherit}
+.add button{border:0;background:var(--ac);color:var(--ac2);border-radius:12px;padding:0 18px;font:inherit;font-weight:600}
+.ph{display:none}
+@media print{
+:root{--bg:#fff;--sf:#fff;--tx:#000;--mu:#444;--ln:#bbb;--ac:#000;--ac2:#fff;padding:0}
+body{padding:0;background:#fff;color:#000;font-size:14px}
+header,nav,.bar,.btn,.sub{display:none!important}
+.ph{display:block;font:700 22px Georgia,serif;margin:0 0 8px}
+.row{box-shadow:none;border:0;border-bottom:1px solid #bbb;border-radius:0;padding:8px 0;margin:0;break-inside:avoid;background:#fff!important;opacity:1!important}
+.row::before{display:none}
+.li input{width:18px;height:18px}
+.q{background:none;color:#000;border:1px solid #000;border-radius:6px;min-width:40px;height:34px;font-size:18px}
+h2{color:#000;margin:16px 0 2px}
+}
+.x{border:0;background:var(--lob);color:var(--lo);border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;font-weight:700}
 </style></head><body>
-<header><h1>Inventory count</h1><div class="sub" id="sub"></div></header>
-<nav id="nav"></nav><main id="app"></main>
+<header><div><h1>Inventory</h1><div class="sub" id="sub"></div></div><button class="gear" id="gear" data-edit="1">Edit items</button></header>
+<nav><div id="nav"></div></nav><main id="app"></main>
+<div class="bar" id="bar"></div>
 <script>
-const CATS=["Consumables","Janitorial Goods","Coffee & Drink","Food"];
+const CATS=["Consumables","Janitorial","Coffee & Drink","Food"];
 const S=(c,n,stock,min,par,step=1)=>({cat:c,name:n,stock,min,par,step});
 const SEED=[
 S(0,"Cold Cups - 12 oz",7,5,20),S(0,"Cold Cups - 16 oz",15,5,20),S(0,"Cold Cups - 20 oz",8,4,20),
@@ -54,41 +86,48 @@ try{const r=localStorage.getItem("inv1");if(r)st=Object.assign(st,JSON.parse(r))
 const save=()=>{try{localStorage.setItem("inv1",JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
 const need=i=>i.stock<=i.min?Math.max(i.par-i.stock,0):0;
+const lowN=c=>st.items.filter(i=>(c===undefined||i.cat===c)&&need(i)>0).length;
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=n=>+(+n).toFixed(2);
 function render(){
- $("nav").innerHTML=CATS.map((c,i)=>`<button class="${st.tab===i?"on":""}" data-t="${i}">${c}</button>`).join("")+`<button class="${st.tab===4?"on":""}" data-t="4">Shopping list</button>`;
- $("sub").textContent=st.stamp?"Last calculated "+st.stamp:"Update counts, then tap Calculate";
+ const keep=document.activeElement&&document.activeElement.id==="nn";
+ $("nav").innerHTML=CATS.map((c,i)=>{const n=lowN(i);return `<button class="${st.tab===i?"on":""}" data-t="${i}">${c}${n?`<span class="bd">${n}</span>`:""}</button>`}).join("")+`<button class="${st.tab===4?"on":""}" data-t="4">Shopping list</button>`;
+ $("gear").className="gear"+(st.edit?" on":"");$("gear").textContent=st.edit?"Done":"Edit items";
+ $("gear").style.display=st.tab===4?"none":"";
+ $("sub").textContent=st.tab===4?(st.stamp?"Calculated "+st.stamp:""):(lowN()?lowN()+" items below minimum":"Everything is stocked");
  $("app").innerHTML=st.tab===4?list():counts();
+ $("bar").innerHTML=st.tab===4?"":`<button class="btn" data-calc="1">Calculate shopping list</button>`;
+ $("bar").style.display=(st.tab===4||st.edit)?"none":"";
 }
 function counts(){
  const its=st.items.filter(i=>i.cat===st.tab);
- let h=its.map(i=>`<div class="row ${need(i)?"low":""}"><div class="nm"><b>${esc(i.name)}</b>
- ${st.edit?`<div class="ed">Min <input type="number" step="any" value="${i.min}" data-f="min" data-id="${i.id}"> Par <input type="number" step="any" value="${i.par}" data-f="par" data-id="${i.id}"></div>`:`<small>Min ${i.min} · Par ${i.par}</small>`}</div>
- ${st.edit?`<button class="x" data-del="${i.id}" aria-label="Delete">✕</button>`:`<div class="st"><button data-d="-1" data-id="${i.id}" aria-label="Minus">−</button><input type="number" inputmode="decimal" step="any" value="${i.stock}" data-f="stock" data-id="${i.id}"><button data-d="1" data-id="${i.id}" aria-label="Plus">+</button></div>`}</div>`).join("");
- if(st.edit)h+=`<div class="add"><input id="nn" placeholder="New item name"><button data-add="1">Add item</button></div>`;
- h+=`<button class="btn" data-calc="1">Calculate shopping list</button><button class="btn ghost" data-edit="1">${st.edit?"Done editing":"Edit items, min and par"}</button>`;
+ let h=its.map(i=>{const n=need(i);return `<div class="row ${n?"low":""}"><div class="nm"><b>${esc(i.name)}</b>
+ ${st.edit?`<div class="ed">Min <input type="number" inputmode="decimal" step="any" value="${i.min}" data-f="min" data-id="${i.id}"> Par <input type="number" inputmode="decimal" step="any" value="${i.par}" data-f="par" data-id="${i.id}"></div>`:(n?`<span class="tag">Order ${num(n)}</span> `:"")+`<small>Min ${i.min} · Par ${i.par}</small>`}</div>
+ ${st.edit?`<button class="x" data-del="${i.id}">Delete</button>`:`<div class="st"><button data-d="-1" data-id="${i.id}" aria-label="Minus">−</button><input type="number" inputmode="decimal" step="any" value="${i.stock}" data-f="stock" data-id="${i.id}"><button data-d="1" data-id="${i.id}" aria-label="Plus">+</button></div>`}</div>`}).join("");
+ if(st.edit)h+=`<div class="add"><input id="nn" placeholder="New item name"><button data-add="1">Add</button></div>`;
  return h;
 }
 function list(){
  const rows=st.items.filter(i=>need(i)>0);
- if(!rows.length)return `<div class="empty">Nothing to order. Everything is above its minimum.</div>`+back();
- let h=`<div class="sub" style="margin:6px 0">${rows.length} items to order</div>`;
+ if(!rows.length)return `<div class="empty">Nothing to order.<br>Everything is above its minimum.</div>`+back();
+ let h=`<div class="ph">Shopping list${st.stamp?" · "+st.stamp:""}</div><div class="sub" style="margin:4px 2px">${rows.length} items to order</div>`;
  CATS.forEach((c,ci)=>{const r=rows.filter(i=>i.cat===ci);if(!r.length)return;
-  h+=`<h2>${c}</h2>`+r.map(i=>`<label class="row li ${st.done[i.id]?"done":""}"><input type="checkbox" data-p="${i.id}" ${st.done[i.id]?"checked":""}><div class="nm"><b>${esc(i.name)}</b><small>Have ${i.stock} · Par ${i.par}</small></div><div class="q">${+need(i).toFixed(2)}</div></label>`).join("")});
- return h+`<button class="btn" data-copy="1">Copy list</button><button class="btn ghost" data-reset="1">Clear purchased checks</button>`+back();
+  h+=`<h2>${c}</h2>`+r.map(i=>`<label class="row li ${st.done[i.id]?"done":""}"><input type="checkbox" data-p="${i.id}" ${st.done[i.id]?"checked":""}><div class="nm"><b>${esc(i.name)}</b><small>Have ${i.stock} · Par ${i.par}</small></div><div class="q">${num(need(i))}</div></label>`).join("")});
+ return h+`<button class="btn" style="margin-top:20px" data-copy="1">Copy list</button><button class="btn ghost" data-print="1">Print list</button><button class="btn ghost" data-reset="1">Clear purchased checks</button>`+back();
 }
 const back=()=>`<button class="btn ghost" data-t="0">Back to counts</button>`;
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
- if(d.t!==undefined){st.tab=+d.t;scrollTo(0,0)}
- else if(d.d){const i=st.items.find(x=>x.id==d.id);i.stock=Math.max(0,+(i.stock+d.d*i.step).toFixed(2))}
+ if(d.t!==undefined){st.tab=+d.t;st.edit=false;scrollTo(0,0)}
+ else if(d.d){const i=st.items.find(x=>x.id==d.id);i.stock=Math.max(0,num(i.stock+d.d*i.step))}
  else if(d.calc){st.stamp=new Date().toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});st.done={};st.tab=4;scrollTo(0,0)}
  else if(d.edit)st.edit=!st.edit;
- else if(d.del){if(b.dataset.arm){st.items=st.items.filter(x=>x.id!=d.del)}else{b.dataset.arm=1;b.textContent="Delete?";return}}
+ else if(d.del){if(d.arm){st.items=st.items.filter(x=>x.id!=d.del)}else{b.dataset.arm=1;b.textContent="Sure?";return}}
  else if(d.add){const v=$("nn").value.trim();if(v)st.items.push({id:st.nid++,cat:st.tab,name:v,stock:0,min:1,par:2,step:1})}
+ else if(d.print){window.print();return}
  else if(d.reset)st.done={};
- else if(d.copy){const t=st.items.filter(i=>need(i)>0).map(i=>`${i.name}: ${+need(i).toFixed(2)}`).join("\n");
-  try{navigator.clipboard.writeText(t);b.textContent="Copied"}catch(x){b.textContent="Copy not available here"}save();return}
+ else if(d.copy){const t=st.items.filter(i=>need(i)>0).map(i=>`${i.name}: ${num(need(i))}`).join("\n");
+  try{navigator.clipboard.writeText(t);b.textContent="Copied"}catch(x){b.textContent="Copy not available here"}return}
  else return;
  save();render();
 });
@@ -99,5 +138,6 @@ document.addEventListener("change",e=>{
  else return;
  save();render();
 });
+document.addEventListener("gesturestart",e=>e.preventDefault());
 render();
 </script></body></html>
