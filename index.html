@@ -49,17 +49,29 @@ h2{font:700 13px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:
 .empty{color:var(--mu);padding:50px 0;text-align:center;font-size:17px}
 .add{display:flex;gap:8px;margin-top:10px}.add input{flex:1;height:46px;border:1px solid var(--ln);border-radius:12px;padding:0 12px;background:var(--sf);color:var(--tx);font-family:inherit}
 .add button{border:0;background:var(--ac);color:var(--ac2);border-radius:12px;padding:0 18px;font:inherit;font-weight:600}
-.ph{display:none}
+.ph,.os{display:none}
 @media print{
 :root{--bg:#fff;--sf:#fff;--tx:#000;--mu:#444;--ln:#bbb;--ac:#000;--ac2:#fff;padding:0}
+@page{margin:14mm}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{padding:0;background:#fff;color:#000;font-size:14px}
 header,nav,.bar,.btn,.sub{display:none!important}
-.ph{display:block;font:700 22px Georgia,serif;margin:0 0 8px}
-.row{box-shadow:none;border:0;border-bottom:1px solid #bbb;border-radius:0;padding:8px 0;margin:0;break-inside:avoid;background:#fff!important;opacity:1!important}
+main{padding:0;max-width:none}
+.ph{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #000;padding-bottom:6px;margin-bottom:6px}
+.ph b{font:700 26px Georgia,serif}.ph span{font:13px system-ui,sans-serif;color:#444}
+h2{display:block;background:#e9e9e9;color:#000;font:700 12px system-ui,sans-serif;letter-spacing:1.5px;padding:5px 8px;margin:14px 0 0;border-radius:4px}
+.row{display:flex;flex-direction:row-reverse;box-shadow:none;border:0;border-bottom:1px dotted #888;border-radius:0;padding:7px 4px;margin:0;break-inside:avoid;background:#fff!important;opacity:1!important}
 .row::before{display:none}
-.li input{width:18px;height:18px}
-.q{background:none;color:#000;border:1px solid #000;border-radius:6px;min-width:40px;height:34px;font-size:18px}
-h2{color:#000;margin:16px 0 2px}
+.li{gap:12px}
+.li .nm{order:2}.li input{order:1}.li .q{order:3;margin-left:auto}
+.row.li{flex-direction:row}
+.nm b{font-size:15px;text-decoration:none!important}
+.nm small{color:#555;font-size:11px}
+.li input{-webkit-appearance:none;appearance:none;width:22px;height:22px;border:2px solid #000;border-radius:4px;background:#fff;flex:none}
+.q{background:#fff;color:#000;border:2px solid #000;border-radius:8px;min-width:48px;height:34px;font:800 19px system-ui,sans-serif;margin-left:auto}
+.os{display:block;break-inside:avoid;margin-top:22px}
+.os h3{margin:0;font:700 12px system-ui,sans-serif;letter-spacing:1.5px;text-transform:uppercase;background:#e9e9e9;padding:5px 8px;border-radius:4px}
+.os i{display:block;height:32px;border-bottom:1px solid #777}
 }
 .x{border:0;background:var(--lob);color:var(--lo);border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;font-weight:700}
 </style></head><body>
@@ -110,11 +122,13 @@ function counts(){
 function list(){
  const rows=st.items.filter(i=>need(i)>0);
  if(!rows.length)return `<div class="empty">Nothing to order.<br>Everything is above its minimum.</div>`+back();
- let h=`<div class="ph">Shopping list${st.stamp?" · "+st.stamp:""}</div><div class="sub" style="margin:4px 2px">${rows.length} items to order</div>`;
+ let h=`<div class="ph"><b>Shopping list</b><span>${st.stamp||""} · ${rows.length} items</span></div><div class="sub" style="margin:4px 2px">${rows.length} items to order</div>`;
  CATS.forEach((c,ci)=>{const r=rows.filter(i=>i.cat===ci);if(!r.length)return;
   h+=`<h2>${c}</h2>`+r.map(i=>`<label class="row li ${st.done[i.id]?"done":""}"><input type="checkbox" data-p="${i.id}" ${st.done[i.id]?"checked":""}><div class="nm"><b>${esc(i.name)}</b><small>Have ${i.stock} · Par ${i.par}</small></div><div class="q">${num(need(i))}</div></label>`).join("")});
+ h+=OS;
  return h+`<button class="btn" style="margin-top:20px" data-copy="1">Copy list</button><button class="btn ghost" data-print="1">Print list</button><button class="btn ghost" data-reset="1">Clear purchased checks</button>`+back();
 }
+const OS=`<div class="os"><h3>Other stuff:</h3>${"<i></i>".repeat(7)}</div>`;
 const back=()=>`<button class="btn ghost" data-t="0">Back to counts</button>`;
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
